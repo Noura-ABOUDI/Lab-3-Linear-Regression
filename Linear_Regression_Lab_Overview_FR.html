@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Régression linéaire simple et multiple : présentation du TP (FR)</title>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --text: #1f2328;
+    --muted: #5b6370;
+    --accent: #2563eb;
+    --accent-soft: #e8efff;
+    --border: #e2e4e8;
+    --code-bg: #f1f3f6;
+    --p1: #2563eb;
+    --p2: #059669;
+    --p3: #d97706;
+    --p4: #7c3aed;
+    --p5: #0891b2;
+    --p6: #db2777;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --text: #e6e8eb;
+      --muted: #9aa3b2;
+      --accent: #6ea8ff;
+      --accent-soft: #1d2a44;
+      --border: #2a2f3a;
+      --code-bg: #20242d;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1115;
+    --surface: #171a21;
+    --text: #e6e8eb;
+    --muted: #9aa3b2;
+    --accent: #6ea8ff;
+    --accent-soft: #1d2a44;
+    --border: #2a2f3a;
+    --code-bg: #20242d;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header.hero {
+    background: linear-gradient(135deg, var(--accent), #7c3aed);
+    color: #fff;
+    padding: 56px 24px 48px;
+    text-align: center;
+  }
+  .hero h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.2; }
+  .hero p { margin: 0; opacity: 0.92; font-size: 1.05rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
+  .meta span {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }
+  .btn {
+    display: inline-block;
+    padding: 11px 20px;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.95rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .btn:hover { filter: brightness(0.95); }
+  .btn.ghost {
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.7);
+    box-shadow: none;
+  }
+  nav.toc {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  nav.toc ul { list-style: none; margin: 0 auto; padding: 0 16px; max-width: 1100px; display: flex; gap: 4px; }
+  nav.toc a {
+    display: block;
+    padding: 14px 12px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    border-bottom: 3px solid transparent;
+  }
+  nav.toc a:hover { color: var(--text); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 80px; }
+  section { margin-top: 48px; scroll-margin-top: 70px; }
+  h2 { font-size: 1.6rem; margin: 0 0 8px; }
+  h3 { font-size: 1.2rem; margin: 26px 0 8px; }
+  h4 { font-size: 1rem; margin: 18px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .lead { color: var(--muted); font-size: 1.05rem; margin-bottom: 18px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+  }
+  ul.clean { padding-left: 20px; margin: 8px 0; }
+  ul.clean li { margin: 6px 0; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.95rem; background: var(--surface); }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--accent-soft); color: var(--text); font-weight: 600; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: #fff; }
+  .part-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  .part-head h2 { margin: 0; }
+  .accent-bar { height: 6px; border-radius: 3px; margin-bottom: 14px; }
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    margin: 12px 0;
+  }
+  pre code { background: none; padding: 0; }
+  .callout { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 14px 18px; border-radius: 8px; margin: 14px 0; }
+  .callout.warn { border-left-color: var(--p3); background: rgba(217,119,6,0.12); }
+  .qs { counter-reset: q; list-style: none; padding: 0; margin: 8px 0; }
+  .qs li { counter-increment: q; position: relative; padding: 8px 0 8px 36px; border-bottom: 1px dashed var(--border); }
+  .qs li::before {
+    content: counter(q);
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .download-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+  .download-box .btn-dl {
+    display: inline-block;
+    padding: 11px 20px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  @media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
+  footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 30px 20px 50px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>Régression linéaire simple et multiple</h1>
+  <p>De l’implémentation à partir de zéro à Scikit-learn : un TP pratique de 2 heures</p>
+  <div class="meta">
+    <span>Master M1 BDDS</span>
+    <span>Durée : 120 minutes</span>
+    <span>Python · NumPy · Pandas · Matplotlib · Scikit-learn</span>
+  </div>
+  <div class="actions">
+    <a class="btn" href="Linear_Regression_Lab_Students.ipynb" download>Télécharger le TP étudiant (.ipynb)</a>
+    <a class="btn ghost" href="index.html">Changer de langue</a>
+  </div>
+</header>
+
+<nav class="toc">
+  <ul>
+    <li><a href="#overview">Présentation</a></li>
+    <li><a href="#schedule">Planning</a></li>
+    <li><a href="#part1">Partie 1</a></li>
+    <li><a href="#part2">Partie 2</a></li>
+    <li><a href="#part3">Partie 3</a></li>
+    <li><a href="#part4">Partie 4</a></li>
+    <li><a href="#part5">Partie 5</a></li>
+    <li><a href="#part6">Partie 6</a></li>
+    <li><a href="#metrics">Métriques</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<section id="overview">
+  <h2>Présentation du TP</h2>
+  <p class="lead">Ce TP consolide la théorie de la régression linéaire par le codage, l’expérimentation et l’interprétation. Les étudiants construisent un modèle de régression à la main avec la descente de gradient, étudient le comportement de ses hyperparamètres, l’étendent à plusieurs variables, puis le comparent à Scikit-learn.</p>
+
+  <div class="card download-box">
+    <div>
+      <strong>Version étudiant</strong><br>
+      <span style="color:var(--muted)">Notebook Jupyter prêt à l’emploi avec les sections TODO, les questions et le mini-défi. Le notebook est rédigé en anglais. Aucun téléchargement de données n’est nécessaire.</span>
+    </div>
+    <a class="btn-dl" href="Linear_Regression_Lab_Students.ipynb" download>Télécharger le notebook étudiant</a>
+  </div>
+
+  <h3>Objectifs d’apprentissage</h3>
+  <div class="card">
+    <ul class="clean">
+      <li>Charger, explorer et préparer un jeu de données tabulaire avec Pandas, et séparer les variables explicatives (X) de la cible (Y).</li>
+      <li>Implémenter la régression linéaire simple entraînée par descente de gradient, en complétant une classe partiellement écrite.</li>
+      <li>Analyser l’effet du taux d’apprentissage, du nombre d’itérations et de la séparation apprentissage/test.</li>
+      <li>Étendre la même implémentation à la régression linéaire multiple et interpréter les poids et le biais appris.</li>
+      <li>Comparer le modèle implémenté à partir de zéro avec <code>LinearRegression</code> de Scikit-learn.</li>
+      <li>Évaluer les modèles avec le MSE, le RMSE et le R², et justifier les conclusions à partir des résultats.</li>
+    </ul>
+  </div>
+
+  <h3>Prérequis</h3>
+  <div class="two-col">
+    <div class="card">
+      <h4>Théorie</h4>
+      <ul class="clean">
+        <li>Fonction d’hypothèse, fonction de coût (MSE) et descente de gradient.</li>
+        <li>Poids et biais comme paramètres du modèle.</li>
+        <li>Ensembles d’apprentissage et de test, et les raisons de leur séparation.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Outils</h4>
+      <ul class="clean">
+        <li>Python de base, tableaux NumPy et DataFrames Pandas.</li>
+        <li>Jupyter Notebook avec Python 3.</li>
+        <li>Aucun téléchargement n’est nécessaire : le jeu de données est généré dans le notebook.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="schedule">
+  <h2>Planning du TP</h2>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Temps</th><th>Partie</th><th>Sujet</th><th>Type de travail</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>0–15</td><td>Partie 1</td><td>Exploration du jeu de données</td><td>Pandas, lecture des données, premières questions</td></tr>
+      <tr><td>15–45</td><td>Partie 2</td><td>Régression linéaire simple à partir de zéro</td><td>Compléter la classe <code>LinearRegression</code>, entraîner, visualiser</td></tr>
+      <tr><td>45–70</td><td>Partie 3</td><td>Expériences sur les hyperparamètres</td><td>Taux d’apprentissage, itérations, séparation apprentissage/test</td></tr>
+      <tr><td>70–100</td><td>Partie 4</td><td>Régression linéaire multiple</td><td>Réutiliser la classe avec plusieurs variables, analyser les poids</td></tr>
+      <tr><td>100–110</td><td>Partie 5</td><td>Comparaison avec Scikit-learn</td><td>Entraîner, prédire et comparer les coefficients</td></tr>
+      <tr><td>110–120</td><td>Partie 6</td><td>Mini-défi de prédiction de salaire</td><td>Travail individuel ou en binôme, courte interprétation</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="part1">
+  <div class="accent-bar" style="background:var(--p1)"></div>
+  <div class="part-head">
+    <h2>Partie 1 · Exploration du jeu de données</h2>
+    <span class="pill" style="background:var(--p1)">15 min</span>
+  </div>
+  <p class="lead">Objectif : comprendre le jeu de données, identifier les variables explicatives et la cible, et préparer les données pour la régression.</p>
+
+  <h3>Travail demandé</h3>
+  <ul class="clean">
+    <li>Charger le jeu de données avec <code>pd.read_csv()</code> et l’inspecter avec <code>df.head()</code>, <code>df.shape</code>, <code>df.info()</code> et <code>df.describe()</code>.</li>
+    <li>Repérer les valeurs manquantes avec <code>df.isnull().sum()</code>.</li>
+    <li>Séparer les variables explicatives (X) de la cible (Y).</li>
+  </ul>
+
+  <h3>Questions clés</h3>
+  <ol class="qs">
+    <li>Combien d’observations sont disponibles, et combien de variables explicatives ?</li>
+    <li>Quelle est la variable cible ?</li>
+    <li>Y a-t-il des valeurs manquantes ?</li>
+    <li>S’agit-il d’un problème de régression ou de classification ? Justifiez.</li>
+    <li>Pourquoi la cible doit-elle être séparée des variables explicatives ?</li>
+    <li>Quelle est la différence entre <code>df.iloc[:, :-1]</code> et <code>df.iloc[:, -1]</code> ?</li>
+  </ol>
+</section>
+
+<section id="part2">
+  <div class="accent-bar" style="background:var(--p2)"></div>
+  <div class="part-head">
+    <h2>Partie 2 · Régression linéaire simple à partir de zéro</h2>
+    <span class="pill" style="background:var(--p2)">30 min</span>
+  </div>
+  <p class="lead">Objectif : comprendre et implémenter la descente de gradient pour la régression linéaire simple sur une seule variable, par exemple les années d’expérience pour prédire le salaire.</p>
+
+  <h3>Le modèle et la classe partielle</h3>
+  <p>Les étudiants reçoivent une classe <code>LinearRegression</code> dont la structure est déjà écrite. Les lignes <code>TODO</code> sont leur travail : initialiser les poids et le biais, calculer les gradients, mettre à jour les paramètres et implémenter <code>predict</code>.</p>
+  <pre><code>class LinearRegression():
+    def __init__(self, learning_rate, iterations):
+        self.learning_rate = learning_rate
+        self.iterations = iterations
+
+    def fit(self, X, Y):
+        self.n, self.d = X.shape
+        # TODO : initialiser les poids et le biais
+        ...
+
+    def update_weights(self):
+        Y_pred = self.predict(self.X)
+        # TODO : gradients, puis mise à jour des poids et du biais
+        ...
+
+    def predict(self, X):
+        # TODO : retourner X · w + b
+        ...</code></pre>
+
+  <h3>Notions à expliquer</h3>
+  <div class="two-col">
+    <div class="card">
+      <ul class="clean">
+        <li><code>X = df.iloc[:, 0:1].values</code> conserve un tableau 2D avec une seule colonne.</li>
+        <li><code>Y = df.iloc[:, -1].values</code> donne le vecteur cible 1D.</li>
+        <li>Le rôle de <code>train_test_split</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <ul class="clean">
+        <li><code>learning_rate</code> : la taille du pas de chaque mise à jour du gradient.</li>
+        <li><code>iterations</code> : le nombre de mises à jour effectuées.</li>
+        <li><code>w</code> et <code>b</code> : la pente et l’ordonnée à l’origine appris par le modèle.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Rappel sur les dimensions.</strong> L’implémentation exige que <code>X</code> soit un tableau 2D de forme (n, d), même lorsqu’il n’y a qu’une seule variable. Passer un tableau 1D est une source d’erreur fréquente.
+  </div>
+
+  <h3>Visualisation</h3>
+  <p>Les étudiants tracent les valeurs réelles et prédites. Si une droite de régression est tracée avec <code>plt.plot()</code>, les valeurs de X et leurs prédictions doivent d’abord être triées. Sinon, la droite zigzague entre les points et donne une image trompeuse.</p>
+</section>
+
+<section id="part3">
+  <div class="accent-bar" style="background:var(--p3)"></div>
+  <div class="part-head">
+    <h2>Partie 3 · Expérimentation et analyse des paramètres</h2>
+    <span class="pill" style="background:var(--p3)">25 min</span>
+  </div>
+  <p class="lead">Objectif : observer le comportement de la descente de gradient et l’influence des hyperparamètres sur l’entraînement.</p>
+
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Expérience</th><th>Valeurs testées</th><th>Ce qui reste fixe</th><th>Question centrale</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>1 · Taux d’apprentissage</strong></td><td>0,0001 ; 0,001 ; 0,01 ; 0,1</td><td>Nombre d’itérations</td><td>Quand l’entraînement converge-t-il lentement, bien, ou diverge-t-il ?</td></tr>
+      <tr><td><strong>2 · Itérations</strong></td><td>10 ; 100 ; 500 ; 1000 ; 5000</td><td>Taux d’apprentissage</td><td>Plus d’entraînement améliore-t-il toujours le modèle ? Que se passe-t-il après convergence ?</td></tr>
+      <tr><td><strong>3 · Séparation apprentissage/test</strong></td><td>test_size = 0,2 ; 0,33 ; 0,4</td><td>Modèle et hyperparamètres</td><td>Comment la taille de l’ensemble d’apprentissage modifie-t-elle le modèle et l’évaluation ?</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout warn">
+    <strong>Instabilité numérique.</strong> Un taux d’apprentissage trop grand peut faire croître les poids sans limite, avec pour résultat des valeurs <code>inf</code> ou <code>NaN</code>. Les étudiants doivent le reconnaître, expliquer pourquoi, et proposer une solution, comme réduire le taux d’apprentissage ou standardiser les variables.
+  </div>
+
+  <h3>Questions d’interprétation</h3>
+  <ul class="clean">
+    <li>Que se passe-t-il lorsque le taux d’apprentissage est très petit, et lorsqu’il est trop grand ?</li>
+    <li>Pourquoi un taux d’apprentissage élevé peut-il empêcher la convergence ?</li>
+    <li>Un même taux d’apprentissage convient-il à tous les jeux de données ?</li>
+    <li>Pourquoi augmenter le nombre d’itérations ne suffit-il pas à améliorer les performances ?</li>
+    <li>Pourquoi l’ensemble de test ne doit-il jamais servir à l’entraînement ?</li>
+  </ul>
+</section>
+
+<section id="part4">
+  <div class="accent-bar" style="background:var(--p4)"></div>
+  <div class="part-head">
+    <h2>Partie 4 · Régression linéaire multiple</h2>
+    <span class="pill" style="background:var(--p4)">30 min</span>
+  </div>
+  <p class="lead">Objectif : étendre le modèle à plusieurs variables et comprendre pourquoi la même classe les prend déjà en charge.</p>
+
+  <h3>Le modèle</h3>
+  <pre><code>ŷ = w₁x₁ + w₂x₂ + ⋯ + w_d x_d + b</code></pre>
+  <p>Le nombre de poids est égal au nombre de variables explicatives, et il existe un seul terme de biais. La même classe fonctionne car <code>self.d</code> est lu depuis <code>X.shape</code>, <code>self.w = np.zeros(self.d)</code> crée un poids par variable, et la prédiction est un produit matriciel qui gère un nombre quelconque de colonnes.</p>
+
+  <h3>Activités</h3>
+  <div class="two-col">
+    <div class="card">
+      <h4>Activité 1 · Sélection des variables</h4>
+      <p>Sélectionner plusieurs variables avec <code>df.iloc[:, :-1].values</code> et comparer avec la sélection d’une seule colonne de la partie 2.</p>
+      <h4>Activité 2 · Séparation apprentissage/test</h4>
+      <p>Utiliser <code>train_test_split</code> et expliquer les dimensions obtenues.</p>
+    </div>
+    <div class="card">
+      <h4>Activité 3 · Réutiliser la classe</h4>
+      <p>Les étudiants réutilisent la classe de la partie 2 sans la réécrire. Ils suivent les dimensions de <code>X</code>, de <code>self.w</code> et du gradient.</p>
+      <h4>Activité 4 · Analyser les paramètres</h4>
+      <p>Afficher les poids et le biais appris, et interpréter chaque coefficient.</p>
+    </div>
+  </div>
+
+  <h3>Activité 5 · Visualisation</h3>
+  <p>Une seule droite de régression 2D n’est pas appropriée avec plusieurs variables, car le modèle est un hyperplan. Les étudiants tracent donc les valeurs réelles en fonction des valeurs prédites, avec une diagonale de référence pour les prédictions parfaites. Plus les points sont proches de la diagonale, meilleures sont les prédictions.</p>
+
+  <h3>Questions de discussion</h3>
+  <ul class="clean">
+    <li>Combien de poids ont été appris, et pourquoi y en a-t-il un par variable ?</li>
+    <li>Un coefficient positif implique-t-il un effet causal ?</li>
+    <li>Pourquoi lire les coefficients avec prudence lorsque les variables ont des échelles différentes ou sont corrélées ?</li>
+  </ul>
+</section>
+
+<section id="part5">
+  <div class="accent-bar" style="background:var(--p5)"></div>
+  <div class="part-head">
+    <h2>Partie 5 · Implémentation avec Scikit-learn</h2>
+    <span class="pill" style="background:var(--p5)">10 min</span>
+  </div>
+  <p class="lead">Objectif : introduire une bibliothèque standard et la comparer au modèle implémenté.</p>
+
+  <p>Les étudiants importent <code>from sklearn.linear_model import LinearRegression</code>, puis créent, entraînent et prédisent avec le modèle, et lisent <code>coef_</code> et <code>intercept_</code>.</p>
+
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>From scratch (à partir de zéro)</th><th>Scikit-learn</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Descente de gradient implémentée à la main</td><td>Solveur standard des moindres carrés (Ordinary Least Squares)</td></tr>
+      <tr><td>Poids personnalisés <code>w</code></td><td><code>coef_</code></td></tr>
+      <tr><td>Biais personnalisé <code>b</code></td><td><code>intercept_</code></td></tr>
+      <tr><td>Taux d’apprentissage et itérations fixés à la main</td><td>Aucun paramètre de descente de gradient à régler</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Les étudiants comparent les coefficients et les prédictions des deux modèles, et expliquent les écarts. La cause probable est que la descente de gradient s’arrête avant d’atteindre la solution exacte des moindres carrés, surtout avec un petit taux d’apprentissage ou peu d’itérations.</p>
+</section>
+
+<section id="part6">
+  <div class="accent-bar" style="background:var(--p6)"></div>
+  <div class="part-head">
+    <h2>Partie 6 · Mini-défi : prédiction de salaire</h2>
+    <span class="pill" style="background:var(--p6)">10 min</span>
+  </div>
+  <p class="lead">Objectif : vérifier que les étudiants savent appliquer seuls l’ensemble du processus, individuellement ou en binôme.</p>
+
+  <div class="card">
+    <ol class="qs">
+      <li>Charger et explorer le jeu de données.</li>
+      <li>Identifier la variable cible.</li>
+      <li>Sélectionner au moins deux variables explicatives.</li>
+      <li>Séparer les données en ensembles d’apprentissage et de test.</li>
+      <li>Entraîner un modèle de régression linéaire multiple.</li>
+      <li>Générer les prédictions.</li>
+      <li>Calculer le MSE et le R².</li>
+      <li>Tracer les valeurs réelles en fonction des valeurs prédites.</li>
+      <li>Interpréter les résultats.</li>
+      <li>Modifier les variables sélectionnées et comparer les performances.</li>
+    </ol>
+  </div>
+
+  <div class="callout">
+    <strong>Question bonus.</strong> Ajouter des variables améliore-t-il toujours les performances sur des données non vues ? Les étudiants doivent expliquer le rôle du surapprentissage (overfitting) et des variables bruitées, et appuyer leur réponse par une comparaison sur l’ensemble de test.
+  </div>
+</section>
+
+<section id="metrics">
+  <h2>Métriques d’évaluation</h2>
+  <p class="lead">Trois métriques sont présentées, calculées avec <code>sklearn.metrics</code>, et limitées au niveau nécessaire pour le TP.</p>
+  <div class="grid">
+    <div class="card">
+      <h4>MSE</h4>
+      <p>La moyenne des erreurs au carré. Les grandes erreurs sont fortement pénalisées. L’unité est au carré.</p>
+    </div>
+    <div class="card">
+      <h4>RMSE</h4>
+      <p>La racine carrée du MSE. Elle s’exprime dans la même unité que la cible, ce qui la rend plus facile à interpréter.</p>
+    </div>
+    <div class="card">
+      <h4>R²</h4>
+      <p>La part de la variance de la cible expliquée par le modèle. Une valeur de 1 est parfaite, et 0 signifie qu’il ne fait pas mieux que la moyenne.</p>
+    </div>
+  </div>
+  <pre><code>from sklearn.metrics import mean_squared_error, r2_score
+
+mse  = mean_squared_error(Y_test, Y_pred)
+rmse = mse ** 0.5
+r2   = r2_score(Y_test, Y_pred)</code></pre>
+</section>
+
+</main>
+
+<footer>
+  Régression linéaire simple et multiple · TP pratique · Master M1 BDDS
+</footer>
+
+</body>
+</html>

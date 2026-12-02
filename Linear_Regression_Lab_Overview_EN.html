@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple and Multiple Linear Regression: Lab Overview (EN)</title>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --text: #1f2328;
+    --muted: #5b6370;
+    --accent: #2563eb;
+    --accent-soft: #e8efff;
+    --border: #e2e4e8;
+    --code-bg: #f1f3f6;
+    --p1: #2563eb;
+    --p2: #059669;
+    --p3: #d97706;
+    --p4: #7c3aed;
+    --p5: #0891b2;
+    --p6: #db2777;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --text: #e6e8eb;
+      --muted: #9aa3b2;
+      --accent: #6ea8ff;
+      --accent-soft: #1d2a44;
+      --border: #2a2f3a;
+      --code-bg: #20242d;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1115;
+    --surface: #171a21;
+    --text: #e6e8eb;
+    --muted: #9aa3b2;
+    --accent: #6ea8ff;
+    --accent-soft: #1d2a44;
+    --border: #2a2f3a;
+    --code-bg: #20242d;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header.hero {
+    background: linear-gradient(135deg, var(--accent), #7c3aed);
+    color: #fff;
+    padding: 56px 24px 48px;
+    text-align: center;
+  }
+  .hero h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.2; }
+  .hero p { margin: 0; opacity: 0.92; font-size: 1.05rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
+  .meta span {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }
+  .btn {
+    display: inline-block;
+    padding: 11px 20px;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.95rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .btn:hover { filter: brightness(0.95); }
+  .btn.ghost {
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.7);
+    box-shadow: none;
+  }
+  nav.toc {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  nav.toc ul {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0 16px;
+    max-width: 1100px;
+    display: flex;
+    gap: 4px;
+  }
+  nav.toc a {
+    display: block;
+    padding: 14px 12px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    border-bottom: 3px solid transparent;
+  }
+  nav.toc a:hover { color: var(--text); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 80px; }
+  section { margin-top: 48px; scroll-margin-top: 70px; }
+  h2 { font-size: 1.6rem; margin: 0 0 8px; }
+  h3 { font-size: 1.2rem; margin: 26px 0 8px; }
+  h4 { font-size: 1rem; margin: 18px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .lead { color: var(--muted); font-size: 1.05rem; margin-bottom: 18px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  ul.clean { padding-left: 20px; margin: 8px 0; }
+  ul.clean li { margin: 6px 0; }
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.95rem;
+    background: var(--surface);
+  }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--accent-soft); color: var(--text); font-weight: 600; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #fff;
+  }
+  .part-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  .part-head h2 { margin: 0; }
+  .accent-bar { height: 6px; border-radius: 3px; margin-bottom: 14px; }
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    margin: 12px 0;
+  }
+  pre code { background: none; padding: 0; }
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin: 14px 0;
+  }
+  .callout.warn { border-left-color: var(--p3); background: rgba(217,119,6,0.12); }
+  .qs { counter-reset: q; list-style: none; padding: 0; margin: 8px 0; }
+  .qs li {
+    counter-increment: q;
+    position: relative;
+    padding: 8px 0 8px 36px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .qs li::before {
+    content: counter(q);
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .download-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .download-box .btn-dl {
+    display: inline-block;
+    padding: 11px 20px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  @media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
+  footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 30px 20px 50px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>Simple and Multiple Linear Regression</h1>
+  <p>From Scratch to Scikit-learn: a 2-hour hands-on practical lab</p>
+  <div class="meta">
+    <span>Master M1 BDDS</span>
+    <span>Duration: 120 minutes</span>
+    <span>Python · NumPy · Pandas · Matplotlib · Scikit-learn</span>
+  </div>
+  <div class="actions">
+    <a class="btn" href="Linear_Regression_Lab_Students.ipynb" download>Download the student lab (.ipynb)</a>
+    <a class="btn ghost" href="index.html">Change language</a>
+  </div>
+</header>
+
+<nav class="toc">
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#schedule">Schedule</a></li>
+    <li><a href="#part1">Part 1</a></li>
+    <li><a href="#part2">Part 2</a></li>
+    <li><a href="#part3">Part 3</a></li>
+    <li><a href="#part4">Part 4</a></li>
+    <li><a href="#part5">Part 5</a></li>
+    <li><a href="#part6">Part 6</a></li>
+    <li><a href="#metrics">Metrics</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<section id="overview">
+  <h2>Lab Overview</h2>
+  <p class="lead">This lab consolidates the theory of linear regression through coding, experimentation, and interpretation. Students build a regression model by hand with gradient descent, study how its hyperparameters behave, extend it to several features, and then compare it with Scikit-learn.</p>
+
+  <div class="card download-box">
+    <div>
+      <strong>Student version</strong><br>
+      <span style="color:var(--muted)">Ready-to-run Jupyter notebook with TODO sections, questions, and the mini-challenge. No download of data is needed.</span>
+    </div>
+    <a class="btn-dl" href="Linear_Regression_Lab_Students.ipynb" download>Download student notebook</a>
+  </div>
+
+  <h3>Learning objectives</h3>
+  <div class="card">
+    <ul class="clean">
+      <li>Load, explore, and prepare a tabular dataset with Pandas, and separate features (X) from the target (Y).</li>
+      <li>Implement Simple Linear Regression trained by gradient descent, completing a partially written class.</li>
+      <li>Analyze the effect of the learning rate, the number of iterations, and the train/test split.</li>
+      <li>Extend the same implementation to Multiple Linear Regression and interpret the learned weights and bias.</li>
+      <li>Compare the from-scratch model with Scikit-learn’s <code>LinearRegression</code>.</li>
+      <li>Evaluate models with MSE, RMSE, and R², and justify conclusions from the results.</li>
+    </ul>
+  </div>
+
+  <h3>Prerequisites</h3>
+  <div class="two-col">
+    <div class="card">
+      <h4>Theory</h4>
+      <ul class="clean">
+        <li>Hypothesis function, cost function (MSE), and gradient descent.</li>
+        <li>Weights and bias as model parameters.</li>
+        <li>Training and testing sets, and why they are separated.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Tools</h4>
+      <ul class="clean">
+        <li>Basic Python, NumPy arrays, and Pandas DataFrames.</li>
+        <li>Jupyter Notebook running Python 3.</li>
+        <li>No internet download is needed: the dataset is generated in the notebook.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="schedule">
+  <h2>Lab Schedule</h2>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Time</th><th>Part</th><th>Focus</th><th>Type of work</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>0–15</td><td>Part 1</td><td>Dataset exploration</td><td>Pandas, reading data, first questions</td></tr>
+      <tr><td>15–45</td><td>Part 2</td><td>Simple linear regression from scratch</td><td>Complete the <code>LinearRegression</code> class, train, visualize</td></tr>
+      <tr><td>45–70</td><td>Part 3</td><td>Hyperparameter experiments</td><td>Learning rate, iterations, train/test split</td></tr>
+      <tr><td>70–100</td><td>Part 4</td><td>Multiple linear regression</td><td>Reuse the class with several features, analyze weights</td></tr>
+      <tr><td>100–110</td><td>Part 5</td><td>Scikit-learn comparison</td><td>Fit, predict, and compare coefficients</td></tr>
+      <tr><td>110–120</td><td>Part 6</td><td>Salary prediction mini-challenge</td><td>Individual or pair work, short interpretation</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="part1">
+  <div class="accent-bar" style="background:var(--p1)"></div>
+  <div class="part-head">
+    <h2>Part 1 · Dataset Exploration</h2>
+    <span class="pill" style="background:var(--p1)">15 min</span>
+  </div>
+  <p class="lead">Objective: understand the dataset, identify the features and the target, and prepare the data for regression.</p>
+
+  <h3>What students do</h3>
+  <ul class="clean">
+    <li>Load the dataset with <code>pd.read_csv()</code> and inspect it with <code>df.head()</code>, <code>df.shape</code>, <code>df.info()</code>, and <code>df.describe()</code>.</li>
+    <li>Check for missing values with <code>df.isnull().sum()</code>.</li>
+    <li>Separate the features (X) from the target (Y).</li>
+  </ul>
+
+  <h3>Key questions</h3>
+  <ol class="qs">
+    <li>How many observations are available, and how many features?</li>
+    <li>What is the target variable?</li>
+    <li>Are there missing values?</li>
+    <li>Is this a regression or a classification problem? Justify.</li>
+    <li>Why must the target be separated from the features?</li>
+    <li>What is the difference between <code>df.iloc[:, :-1]</code> and <code>df.iloc[:, -1]</code>?</li>
+  </ol>
+</section>
+
+<section id="part2">
+  <div class="accent-bar" style="background:var(--p2)"></div>
+  <div class="part-head">
+    <h2>Part 2 · Simple Linear Regression from Scratch</h2>
+    <span class="pill" style="background:var(--p2)">30 min</span>
+  </div>
+  <p class="lead">Objective: understand and implement gradient descent for Simple Linear Regression on a single feature, such as years of experience predicting salary.</p>
+
+  <h3>The model and the partial class</h3>
+  <p>Students receive a <code>LinearRegression</code> class with its structure already written. The <code>TODO</code> lines are their work: initialize the weights and bias, compute the gradients, update the parameters, and implement <code>predict</code>.</p>
+  <pre><code>class LinearRegression():
+    def __init__(self, learning_rate, iterations):
+        self.learning_rate = learning_rate
+        self.iterations = iterations
+
+    def fit(self, X, Y):
+        self.n, self.d = X.shape
+        # TODO: initialize weights and bias
+        ...
+
+    def update_weights(self):
+        Y_pred = self.predict(self.X)
+        # TODO: gradients, then weight and bias updates
+        ...
+
+    def predict(self, X):
+        # TODO: return X · w + b
+        ...</code></pre>
+
+  <h3>Concepts to explain</h3>
+  <div class="two-col">
+    <div class="card">
+      <ul class="clean">
+        <li><code>X = df.iloc[:, 0:1].values</code> keeps a 2D array with one column.</li>
+        <li><code>Y = df.iloc[:, -1].values</code> gives the 1D target vector.</li>
+        <li>The purpose of <code>train_test_split</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <ul class="clean">
+        <li><code>learning_rate</code>: the step size of each gradient update.</li>
+        <li><code>iterations</code>: how many updates are performed.</li>
+        <li><code>w</code> and <code>b</code>: the slope and intercept learned by the model.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Shape reminder.</strong> The implementation requires <code>X</code> to be a 2D array of shape (n, d), even when there is only one feature. Passing a 1D array is a common source of errors.
+  </div>
+
+  <h3>Visualization</h3>
+  <p>Students plot real and predicted values. If a regression line is drawn with <code>plt.plot()</code>, the X values and their predictions must be sorted first. Otherwise the line zigzags between points and gives a misleading picture.</p>
+</section>
+
+<section id="part3">
+  <div class="accent-bar" style="background:var(--p3)"></div>
+  <div class="part-head">
+    <h2>Part 3 · Experimentation and Parameter Analysis</h2>
+    <span class="pill" style="background:var(--p3)">25 min</span>
+  </div>
+  <p class="lead">Objective: observe how gradient descent behaves and how hyperparameters influence training.</p>
+
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Experiment</th><th>Values tested</th><th>What is held fixed</th><th>Central question</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>1 · Learning rate</strong></td><td>0.0001, 0.001, 0.01, 0.1</td><td>Number of iterations</td><td>When does training converge slowly, converge well, or diverge?</td></tr>
+      <tr><td><strong>2 · Iterations</strong></td><td>10, 100, 500, 1000, 5000</td><td>Learning rate</td><td>Does more training always help? What happens after convergence?</td></tr>
+      <tr><td><strong>3 · Train/test split</strong></td><td>test_size = 0.2, 0.33, 0.4</td><td>Model and hyperparameters</td><td>How does the size of the training set change the model and the evaluation?</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout warn">
+    <strong>Numerical instability.</strong> Large learning rates can make the weights grow without bound, producing <code>inf</code> or <code>NaN</code> values. Students should recognize this, explain why it happens, and propose a remedy, such as a smaller learning rate or feature standardization.
+  </div>
+
+  <h3>Interpretation questions</h3>
+  <ul class="clean">
+    <li>What happens when the learning rate is very small, and when it is too large?</li>
+    <li>Why can a large learning rate prevent convergence?</li>
+    <li>Is one learning rate suitable for every dataset?</li>
+    <li>Why is increasing iterations not sufficient to improve performance?</li>
+    <li>Why must the test set never be used for training?</li>
+  </ul>
+</section>
+
+<section id="part4">
+  <div class="accent-bar" style="background:var(--p4)"></div>
+  <div class="part-head">
+    <h2>Part 4 · Multiple Linear Regression</h2>
+    <span class="pill" style="background:var(--p4)">30 min</span>
+  </div>
+  <p class="lead">Objective: extend the model to several features and understand why the same class already supports them.</p>
+
+  <h3>The model</h3>
+  <pre><code>ŷ = w₁x₁ + w₂x₂ + ⋯ + w_d x_d + b</code></pre>
+  <p>The number of weights equals the number of features, and there is one bias term. The same class works because <code>self.d</code> is read from <code>X.shape</code>, <code>self.w = np.zeros(self.d)</code> creates one weight per feature, and the prediction is a matrix product that handles any number of columns.</p>
+
+  <h3>Activities</h3>
+  <div class="two-col">
+    <div class="card">
+      <h4>Activity 1 · Feature selection</h4>
+      <p>Select several features with <code>df.iloc[:, :-1].values</code> and contrast this with the single-column selection from Part 2.</p>
+      <h4>Activity 2 · Train/test split</h4>
+      <p>Use <code>train_test_split</code> and explain the resulting dimensions.</p>
+    </div>
+    <div class="card">
+      <h4>Activity 3 · Reuse the class</h4>
+      <p>Students reuse the class from Part 2 without rewriting it. They trace the shapes of <code>X</code>, <code>self.w</code>, and the gradient.</p>
+      <h4>Activity 4 · Analyze the parameters</h4>
+      <p>Display the learned weights and bias and interpret each coefficient.</p>
+    </div>
+  </div>
+
+  <h3>Activity 5 · Visualization</h3>
+  <p>A single 2D regression line is not appropriate with several features, because the model is a hyperplane. Students instead plot actual against predicted values with a diagonal reference line for perfect predictions. Points close to the diagonal indicate good predictions.</p>
+
+  <h3>Discussion questions</h3>
+  <ul class="clean">
+    <li>How many weights were learned, and why is there one per feature?</li>
+    <li>Does a positive coefficient imply a causal effect?</li>
+    <li>Why should coefficients be read cautiously when features have different scales or are correlated?</li>
+  </ul>
+</section>
+
+<section id="part5">
+  <div class="accent-bar" style="background:var(--p5)"></div>
+  <div class="part-head">
+    <h2>Part 5 · Scikit-learn Implementation</h2>
+    <span class="pill" style="background:var(--p5)">10 min</span>
+  </div>
+  <p class="lead">Objective: introduce a standard library and compare it with the from-scratch model.</p>
+
+  <p>Students import <code>from sklearn.linear_model import LinearRegression</code>, then create, fit, and predict with the model, and read <code>coef_</code> and <code>intercept_</code>.</p>
+
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>From scratch</th><th>Scikit-learn</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Gradient descent implemented manually</td><td>Standard least-squares solver (Ordinary Least Squares)</td></tr>
+      <tr><td>Custom weights <code>w</code></td><td><code>coef_</code></td></tr>
+      <tr><td>Custom bias <code>b</code></td><td><code>intercept_</code></td></tr>
+      <tr><td>Learning rate and iterations set by hand</td><td>No gradient descent parameters to set</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Students compare the coefficients and predictions of both models and explain any differences. The likely cause is that gradient descent stops before reaching the exact least-squares solution, especially with a small learning rate or few iterations.</p>
+</section>
+
+<section id="part6">
+  <div class="accent-bar" style="background:var(--p6)"></div>
+  <div class="part-head">
+    <h2>Part 6 · Mini-challenge: Salary Prediction</h2>
+    <span class="pill" style="background:var(--p6)">10 min</span>
+  </div>
+  <p class="lead">Objective: check whether students can apply the full workflow independently, individually or in pairs.</p>
+
+  <div class="card">
+    <ol class="qs">
+      <li>Load and explore the dataset.</li>
+      <li>Identify the target variable.</li>
+      <li>Select at least two features.</li>
+      <li>Split the data into training and testing sets.</li>
+      <li>Train a Multiple Linear Regression model.</li>
+      <li>Generate predictions.</li>
+      <li>Compute MSE and R².</li>
+      <li>Plot actual against predicted values.</li>
+      <li>Interpret the results.</li>
+      <li>Change the features and compare performance.</li>
+    </ol>
+  </div>
+
+  <div class="callout">
+    <strong>Bonus question.</strong> Does adding more features always improve performance on unseen data? Students should explain the role of overfitting and noisy features, and support the answer with a test-set comparison.
+  </div>
+</section>
+
+<section id="metrics">
+  <h2>Evaluation Metrics</h2>
+  <p class="lead">Three metrics are introduced, computed with <code>sklearn.metrics</code>, and kept to the level needed for the lab.</p>
+  <div class="grid">
+    <div class="card">
+      <h4>MSE</h4>
+      <p>The average of the squared errors. Large errors are penalized heavily. Units are squared.</p>
+    </div>
+    <div class="card">
+      <h4>RMSE</h4>
+      <p>The square root of MSE. It is expressed in the same unit as the target, which makes it easier to interpret.</p>
+    </div>
+    <div class="card">
+      <h4>R²</h4>
+      <p>The share of variance in the target explained by the model. A value of 1 is perfect, and 0 means no better than predicting the mean.</p>
+    </div>
+  </div>
+  <pre><code>from sklearn.metrics import mean_squared_error, r2_score
+
+mse  = mean_squared_error(Y_test, Y_pred)
+rmse = mse ** 0.5
+r2   = r2_score(Y_test, Y_pred)</code></pre>
+</section>
+
+</main>
+
+<footer>
+  Simple and Multiple Linear Regression · Practical Lab · Master M1 BDDS
+</footer>
+
+</body>
+</html>

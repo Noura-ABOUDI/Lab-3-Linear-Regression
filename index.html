@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Regression Lab · Choose your language</title>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --text: #1f2328;
+    --muted: #5b6370;
+    --accent: #2563eb;
+    --accent-soft: #e8efff;
+    --border: #e2e4e8;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --text: #e6e8eb;
+      --muted: #9aa3b2;
+      --accent: #6ea8ff;
+      --accent-soft: #1d2a44;
+      --border: #2a2f3a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1115;
+    --surface: #171a21;
+    --text: #e6e8eb;
+    --muted: #9aa3b2;
+    --accent: #6ea8ff;
+    --accent-soft: #1d2a44;
+    --border: #2a2f3a;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  main { width: 100%; max-width: 760px; text-align: center; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 6px; }
+  .sub-small { color: var(--muted); font-size: 0.9rem; margin: 0 0 32px; }
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .choice {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 22px;
+    text-decoration: none;
+    color: var(--text);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .choice:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .flag { font-size: 2.2rem; margin-bottom: 8px; }
+  .choice h2 { margin: 0 0 6px; font-size: 1.25rem; }
+  .choice p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .choice .go {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .extra {
+    margin-top: 28px;
+    padding: 18px;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .extra a {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .extra a:hover { text-decoration: underline; }
+  @media (max-width: 600px) { .choices { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Simple and Multiple Linear Regression</h1>
+  <p class="sub">Practical lab · Master M1 BDDS · 120 minutes</p>
+  <p class="sub-small">Choose your language · Choisissez votre langue</p>
+
+  <div class="choices">
+    <a class="choice" href="Linear_Regression_Lab_Overview_EN.html">
+      <div class="flag">🇬🇧</div>
+      <h2>English</h2>
+      <p>Lab overview, schedule, parts, and objectives in English.</p>
+      <span class="go">Open in English →</span>
+    </a>
+    <a class="choice" href="Linear_Regression_Lab_Overview_FR.html" lang="fr">
+      <div class="flag">🇫🇷</div>
+      <h2>Français</h2>
+      <p>Présentation, planning, parties et objectifs du TP en français.</p>
+      <span class="go">Ouvrir en français →</span>
+    </a>
+  </div>
+
+  <div class="extra">
+    Student notebook (Jupyter, .ipynb): <a href="Linear_Regression_Lab_Students.ipynb" download>Download the student lab</a>
+    <br>
+    Le notebook étudiant est rédigé en anglais · <a href="Linear_Regression_Lab_Students.ipynb" download>Télécharger le TP</a>
+    <br><br>
+    Dataset (synthetic salary data, 200 rows, CSV): <a href="salary_data.csv" download>Download salary_data.csv</a>
+    <br>
+    Jeu de données (données salariales synthétiques, 200 lignes, CSV) · <a href="salary_data.csv" download>Télécharger salary_data.csv</a>
+  </div>
+</main>
+</body>
+</html>
